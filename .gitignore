@@ -1,2 +1,6 @@
-output
 .env
+my_password.txt
+venv/
+.venv/
+output/
+__pycache__/
