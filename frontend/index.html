@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konsultasi & Estimasi Proyek — Ammar Idris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvas: '#09090B',
+            surface: '#101013',
+            elevated: '#17171C',
+            hairline: '#222228',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #09090B;
+      color: #F4F4F5;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .inner-highlight { box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05); }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-zinc-700 selection:text-white">
+
+  <!-- Top Navigation -->
+  <header class="border-b border-hairline bg-canvas/85 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-7 h-7 rounded-md bg-zinc-100 text-zinc-950 font-mono text-xs font-bold flex items-center justify-center">
+          AI
+        </div>
+        <div class="flex items-center gap-2 text-sm">
+          <span class="font-semibold text-zinc-100 tracking-tight">Ammar Idris</span>
+          <span class="text-zinc-600">/</span>
+          <span class="text-zinc-400 hidden sm:inline">Web & AI Solutions</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span class="hidden md:inline-flex items-center gap-2 text-xs font-mono text-zinc-400 mr-1">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          AUTO-GENERATOR AKTIF
+        </span>
+        <button
+          type="button"
+          onclick="fillDemoData()"
+          class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-zinc-200 bg-surface hover:bg-elevated border border-hairline rounded-lg transition inner-highlight cursor-pointer"
+        >
+          <span class="px-1.5 py-0.5 rounded bg-zinc-800 font-mono text-xs text-zinc-300">DEMO</span>
+          <span>Isi Contoh Proyek</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-12">
+
+    <!-- Page Header -->
+    <div class="max-w-2xl mb-9">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-hairline bg-surface/90 text-xs font-mono text-zinc-400 mb-4">
+        <span>ESTIMASI OTOMATIS</span>
+        <span class="text-zinc-600">&bull;</span>
+        <span>DELIVERY &lt; 60 DETIK</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100">
+        Konsultasi & Pengajuan Proposal Proyek
+      </h1>
+      <p class="text-sm sm:text-base text-zinc-400 mt-2.5 leading-relaxed">
+        Konfigurasikan ruang lingkup kebutuhan teknis Anda. Sistem akan menyusun dokumen penawaran resmi (PDF) lengkap dengan tahapan kerja dan rincian investasi langsung ke email Anda.
+      </p>
+    </div>
+
+    <!-- 12-Column Asymmetric Layout -->
+    <form id="leadForm" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+      <!-- Left Column: Interactive Form (7 cols) -->
+      <div class="lg:col-span-7 border border-hairline bg-surface rounded-xl divide-y divide-hairline inner-highlight">
+
+        <!-- Step 01 -->
+        <section class="p-6 sm:p-7 space-y-5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-xs text-zinc-500">01</span>
+              <h2 class="text-base font-semibold text-zinc-100">Identitas Klien & Proyek</h2>
+            </div>
+            <span class="text-xs font-mono text-zinc-500">WAJIB DIISI</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="client_name" class="block text-sm font-medium text-zinc-300 mb-1.5">
+                Nama Klien / Perusahaan <span class="text-zinc-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="client_name"
+                required
+                oninput="updateLiveSummary()"
+                placeholder="PT Nusantara Logistik"
+                class="w-full rounded-lg bg-canvas border border-hairline px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-400 transition"
+              />
+            </div>
+
+            <div>
+              <label for="client_email" class="block text-sm font-medium text-zinc-300 mb-1.5">
+                Email Tujuan Proposal <span class="text-zinc-500">*</span>
+              </label>
+              <input
+                type="email"
+                id="client_email"
+                required
+                oninput="updateLiveSummary()"
+                placeholder="nama@perusahaan.com"
+                class="w-full rounded-lg bg-canvas border border-hairline px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-400 transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="project_title" class="block text-sm font-medium text-zinc-300 mb-1.5">
+              Judul / Nama Proyek <span class="text-zinc-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="project_title"
+              required
+              oninput="updateLiveSummary()"
+              placeholder="Sistem Manajemen Gudang & Tracking Armada"
+              class="w-full rounded-lg bg-canvas border border-hairline px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-400 transition"
+            />
+          </div>
+        </section>
+
+        <!-- Step 02 -->
+        <section class="p-6 sm:p-7 space-y-5">
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono text-xs text-zinc-500">02</span>
+            <h2 class="text-base font-semibold text-zinc-100">Arsitektur Paket & Jadwal</h2>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-zinc-300 mb-2.5">Pilih Paket Utama</label>
+            <input type="hidden" id="package_type" value="web_app" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button
+                type="button"
+                data-pkg="landing_page"
+                onclick="selectPackage('landing_page')"
+                class="pkg-card text-left p-3.5 rounded-lg border border-hairline bg-canvas hover:border-zinc-600 transition cursor-pointer flex flex-col justify-between"
+              >
+                <div class="flex items-center justify-between w-full">
+                  <span class="font-mono text-xs tracking-wider text-zinc-500">WEB</span>
+                  <span class="pkg-dot w-2.5 h-2.5 rounded-full border border-zinc-600"></span>
+                </div>
+                <div class="mt-2.5">
+                  <div class="text-sm font-semibold text-zinc-200">Company Profile</div>
+                  <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Landing page responsif & optimasi SEO.</p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                data-pkg="web_app"
+                onclick="selectPackage('web_app')"
+                class="pkg-card text-left p-3.5 rounded-lg border border-zinc-300 bg-elevated transition cursor-pointer flex flex-col justify-between"
+              >
+                <div class="flex items-center justify-between w-full">
+                  <span class="font-mono text-xs tracking-wider text-emerald-400">SYSTEM</span>
+                  <span class="pkg-dot w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                </div>
+                <div class="mt-2.5">
+                  <div class="text-sm font-semibold text-zinc-100">Custom Web App</div>
+                  <p class="text-xs text-zinc-300 mt-1 leading-relaxed">Aplikasi bisnis, database & REST API.</p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                data-pkg="ai_agent"
+                onclick="selectPackage('ai_agent')"
+                class="pkg-card text-left p-3.5 rounded-lg border border-hairline bg-canvas hover:border-zinc-600 transition cursor-pointer flex flex-col justify-between"
+              >
+                <div class="flex items-center justify-between w-full">
+                  <span class="font-mono text-xs tracking-wider text-zinc-500">AI AGENT</span>
+                  <span class="pkg-dot w-2.5 h-2.5 rounded-full border border-zinc-600"></span>
+                </div>
+                <div class="mt-2.5">
+                  <div class="text-sm font-semibold text-zinc-200">AI Workflow / Bot</div>
+                  <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Otomasi LLM, RAG & integrasi chat.</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div>
+              <label for="urgency" class="block text-sm font-medium text-zinc-300 mb-1.5">Prioritas Pengerjaan</label>
+              <div class="relative">
+                <select
+                  id="urgency"
+                  onchange="updateLiveSummary()"
+                  class="w-full appearance-none rounded-lg bg-canvas border border-hairline pl-3.5 pr-9 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-zinc-400 transition cursor-pointer"
+                >
+                  <option value="normal" selected>Standar (Jadwal Normal)</option>
+                  <option value="express">Express (Jalur Prioritas)</option>
+                </select>
+                <svg class="w-4 h-4 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+
+            <div>
+              <label for="extra_pages" class="block text-sm font-medium text-zinc-300 mb-1.5">Ekstra Halaman / Tampilan</label>
+              <div class="flex items-center justify-between rounded-lg bg-canvas border border-hairline px-3.5 py-2">
+                <span class="text-sm text-zinc-400">Tambahan</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="stepPages(-1)" aria-label="Kurangi halaman" class="w-7 h-7 rounded bg-surface hover:bg-elevated border border-hairline text-sm font-medium text-zinc-200 transition cursor-pointer">&minus;</button>
+                  <input
+                    type="number"
+                    id="extra_pages"
+                    min="0"
+                    max="50"
+                    value="0"
+                    oninput="updateLiveSummary()"
+                    class="w-10 bg-transparent text-center font-mono text-sm text-zinc-100 tabular focus:outline-none"
+                  />
+                  <button type="button" onclick="stepPages(1)" aria-label="Tambah halaman" class="w-7 h-7 rounded bg-surface hover:bg-elevated border border-hairline text-sm font-medium text-zinc-200 transition cursor-pointer">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 03 -->
+        <section class="p-6 sm:p-7 space-y-5">
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono text-xs text-zinc-500">03</span>
+            <h2 class="text-base font-semibold text-zinc-100">Modul Tambahan & Catatan Teknis</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-3 text-sm">
+            <label class="addon-box flex items-center gap-2.5 bg-canvas hover:bg-elevated/70 p-3.5 rounded-lg border border-hairline cursor-pointer transition">
+              <input type="checkbox" name="addons" value="auth_role" onchange="updateLiveSummary()" class="w-4 h-4 accent-zinc-100 rounded shrink-0" />
+              <span class="text-zinc-200">Login & Multi-Role</span>
+            </label>
+
+            <label class="addon-box flex items-center gap-2.5 bg-canvas hover:bg-elevated/70 p-3.5 rounded-lg border border-hairline cursor-pointer transition">
+              <input type="checkbox" name="addons" value="payment_gateway" onchange="updateLiveSummary()" class="w-4 h-4 accent-zinc-100 rounded shrink-0" />
+              <span class="text-zinc-200">Payment Gateway</span>
+            </label>
+
+            <label class="addon-box flex items-center gap-2.5 bg-canvas hover:bg-elevated/70 p-3.5 rounded-lg border border-hairline cursor-pointer transition">
+              <input type="checkbox" name="addons" value="custom_dashboard" onchange="updateLiveSummary()" class="w-4 h-4 accent-zinc-100 rounded shrink-0" />
+              <span class="text-zinc-200">Analytics Dashboard</span>
+            </label>
+          </div>
+
+          <div>
+            <label for="notes" class="block text-sm font-medium text-zinc-300 mb-1.5">
+              Detail Alur Kerja & Integrasi
+            </label>
+            <textarea
+              id="notes"
+              rows="3"
+              oninput="updateLiveSummary()"
+              placeholder="Tuliskan kebutuhan spesifik, alur pengguna, atau integrasi sistem pihak ketiga yang diharapkan..."
+              class="w-full rounded-lg bg-canvas border border-hairline px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-400 transition leading-relaxed"
+            ></textarea>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Column: Sticky Live Specification Preview (5 cols) -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+        <div class="border border-hairline bg-surface rounded-xl overflow-hidden inner-highlight">
+          <div class="px-6 py-4 border-b border-hairline flex items-center justify-between bg-canvas/40">
+            <span class="font-mono text-xs uppercase tracking-wider text-zinc-300">Ringkasan Dokumen</span>
+            <span class="font-mono text-xs text-zinc-500">PDF / A4</span>
+          </div>
+
+          <div class="p-6 space-y-4 text-sm">
+            <div>
+              <span class="text-xs text-zinc-500 block">Ditujukan Kepada</span>
+              <span id="prev-client" class="text-base font-semibold text-zinc-100 mt-0.5 block truncate">Belum diisi</span>
+              <span id="prev-project" class="text-sm text-zinc-400 mt-0.5 block truncate">Judul proyek akan tampil di sini</span>
+            </div>
+
+            <div class="border-t border-hairline pt-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-zinc-400">Paket Utama</span>
+                <span id="prev-pkg" class="font-medium text-zinc-100 text-right">Custom Web Application</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-zinc-400">Prioritas</span>
+                <span id="prev-urgency" class="font-mono text-xs text-zinc-200">STANDAR</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-zinc-400">Ekstra Halaman</span>
+                <span id="prev-pages" class="font-mono text-sm text-zinc-200 tabular">0 halaman</span>
+              </div>
+            </div>
+
+            <div class="border-t border-hairline pt-4">
+              <span class="text-zinc-400 block mb-2.5">Modul Aktif</span>
+              <div id="prev-addons" class="flex flex-wrap gap-2">
+                <span class="px-2.5 py-1 rounded bg-canvas border border-hairline text-xs text-zinc-500">Tanpa modul tambahan</span>
+              </div>
+            </div>
+
+            <div id="prev-notes-wrap" class="border-t border-hairline pt-4 hidden">
+              <span class="text-xs text-zinc-500 block mb-1">Catatan Teknis</span>
+              <p id="prev-notes" class="text-xs text-zinc-300 leading-relaxed line-clamp-2"></p>
+            </div>
+
+            <div class="border-t border-hairline pt-4 flex items-center justify-between">
+              <span class="text-zinc-400">Skema Pembayaran</span>
+              <span class="font-mono text-xs text-zinc-300">DP 50% / PELUNASAN 50%</span>
+            </div>
+          </div>
+
+          <div class="p-6 bg-canvas/50 border-t border-hairline space-y-3">
+            <button
+              type="submit"
+              id="submitBtn"
+              class="w-full py-3 px-4 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-sm tracking-tight transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              <span>Kirim & Buat Proposal PDF</span>
+              <span>&rarr;</span>
+            </button>
+            <p class="text-xs text-zinc-500 text-center leading-relaxed">
+              Dilengkapi tautan persetujuan 1-klik langsung di dalam email.
+            </p>
+          </div>
+        </div>
+
+        <div id="statusMsg" class="hidden text-sm p-4 rounded-xl leading-relaxed"></div>
+      </aside>
+
+    </form>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://djpuifkjomtytiikohru.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRqcHVpZmtqb210eXRpaWtvaHJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxOTgyNzEsImV4cCI6MjExMTc3NDI3MX0.z7FtDLowetk6BKmHDSYQ0MUM8L3WVNXHWGrHscy9chY";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const form = document.getElementById("leadForm");
+    const btn = document.getElementById("submitBtn");
+    const statusMsg = document.getElementById("statusMsg");
+
+    const PKG_LABELS = {
+      landing_page: "Company Profile / Landing Page",
+      web_app: "Custom Web Application",
+      ai_agent: "Custom AI Workflow / Chatbot"
+    };
+
+    const ADDON_LABELS = {
+      auth_role: "Login & Multi-Role",
+      payment_gateway: "Payment Gateway",
+      custom_dashboard: "Analytics Dashboard"
+    };
+
+    function stepPages(delta) {
+      const input = document.getElementById("extra_pages");
+      const next = Math.max(0, Math.min(50, (parseInt(input.value || "0", 10) + delta)));
+      input.value = next;
+      updateLiveSummary();
+    }
+
+    function selectPackage(pkgValue) {
+      document.getElementById("package_type").value = pkgValue;
+      document.querySelectorAll(".pkg-card").forEach(card => {
+        const active = card.dataset.pkg === pkgValue;
+        const badge = card.querySelector("span:first-child");
+        const dot = card.querySelector(".pkg-dot");
+        const title = card.querySelector("div:nth-child(2) > div");
+        const desc = card.querySelector("p");
+
+        card.className = active
+          ? "pkg-card text-left p-3.5 rounded-lg border border-zinc-300 bg-elevated transition cursor-pointer flex flex-col justify-between"
+          : "pkg-card text-left p-3.5 rounded-lg border border-hairline bg-canvas hover:border-zinc-600 transition cursor-pointer flex flex-col justify-between";
+
+        if (badge) {
+          badge.className = active
+            ? "font-mono text-xs tracking-wider text-emerald-400"
+            : "font-mono text-xs tracking-wider text-zinc-500";
+        }
+        if (dot) {
+          dot.className = active
+            ? "pkg-dot w-2.5 h-2.5 rounded-full bg-emerald-400"
+            : "pkg-dot w-2.5 h-2.5 rounded-full border border-zinc-600";
+        }
+        if (title) {
+          title.className = active
+            ? "text-sm font-semibold text-zinc-100"
+            : "text-sm font-semibold text-zinc-200";
+        }
+        if (desc) {
+          desc.className = active
+            ? "text-xs text-zinc-300 mt-1 leading-relaxed"
+            : "text-xs text-zinc-400 mt-1 leading-relaxed";
+        }
+      });
+      updateLiveSummary();
+    }
+
+    function updateLiveSummary() {
+      const client = document.getElementById("client_name").value.trim();
+      const project = document.getElementById("project_title").value.trim();
+      const pkg = document.getElementById("package_type").value;
+      const urgency = document.getElementById("urgency").value;
+      const pages = parseInt(document.getElementById("extra_pages").value || "0", 10);
+      const notes = document.getElementById("notes").value.trim();
+
+      document.getElementById("prev-client").textContent = client || "Belum diisi";
+      document.getElementById("prev-project").textContent = project || "Judul proyek akan tampil di sini";
+      document.getElementById("prev-pkg").textContent = PKG_LABELS[pkg] || pkg;
+      document.getElementById("prev-urgency").textContent = urgency === "express" ? "EXPRESS (PRIORITAS)" : "STANDAR";
+      document.getElementById("prev-urgency").className = urgency === "express"
+        ? "font-mono text-xs text-amber-400"
+        : "font-mono text-xs text-zinc-200";
+      document.getElementById("prev-pages").textContent = `${pages} halaman`;
+
+      const notesWrap = document.getElementById("prev-notes-wrap");
+      if (notes) {
+        notesWrap.classList.remove("hidden");
+        document.getElementById("prev-notes").textContent = notes;
+      } else {
+        notesWrap.classList.add("hidden");
+      }
+
+      const checked = Array.from(document.querySelectorAll('input[name="addons"]:checked')).map(el => el.value);
+      const addonsContainer = document.getElementById("prev-addons");
+
+      document.querySelectorAll(".addon-box").forEach(box => {
+        const cb = box.querySelector("input");
+        box.className = cb.checked
+          ? "addon-box flex items-center gap-2.5 bg-elevated p-3.5 rounded-lg border border-zinc-500 cursor-pointer transition"
+          : "addon-box flex items-center gap-2.5 bg-canvas hover:bg-elevated/70 p-3.5 rounded-lg border border-hairline cursor-pointer transition";
+      });
+
+      if (checked.length === 0) {
+        addonsContainer.innerHTML = `<span class="px-2.5 py-1 rounded bg-canvas border border-hairline text-xs text-zinc-500">Tanpa modul tambahan</span>`;
+      } else {
+        addonsContainer.innerHTML = checked.map(val =>
+          `<span class="px-2.5 py-1 rounded bg-elevated border border-zinc-700 text-xs text-zinc-200">${ADDON_LABELS[val] || val}</span>`
+        ).join("");
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      btn.disabled = true;
+      btn.innerHTML = `<span>Menyusun Dokumen...</span>`;
+      statusMsg.classList.add("hidden");
+
+      const selectedAddons = Array.from(document.querySelectorAll('input[name="addons"]:checked'))
+        .map(el => el.value);
+
+      const payload = {
+        client_name: document.getElementById("client_name").value.trim(),
+        client_email: document.getElementById("client_email").value.trim(),
+        project_title: document.getElementById("project_title").value.trim(),
+        package_type: document.getElementById("package_type").value,
+        urgency: document.getElementById("urgency").value,
+        addons: selectedAddons,
+        extra_pages: parseInt(document.getElementById("extra_pages").value || "0", 10),
+        notes: document.getElementById("notes").value.trim()
+      };
+
+      const { error } = await db.from("leads").insert([payload]);
+
+      statusMsg.classList.remove("hidden");
+      if (error) {
+        statusMsg.className = "text-sm p-4 rounded-xl bg-rose-950/60 border border-rose-800/70 text-rose-200 leading-relaxed";
+        statusMsg.textContent = "Gagal mengirim permintaan: " + error.message;
+      } else {
+        statusMsg.className = "text-sm p-4 rounded-xl bg-emerald-950/50 border border-emerald-800/60 text-emerald-200 leading-relaxed";
+        statusMsg.textContent = "Permintaan berhasil dicatat. Sistem sedang merender PDF proposal dan mengirimkannya ke email tujuan dalam ~1 menit.";
+        form.reset();
+        selectPackage("web_app");
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = `<span>Kirim & Buat Proposal PDF</span><span>&rarr;</span>`;
+    });
+
+    function fillDemoData() {
+      const demoPresets = [
+        {
+          client_name: "PT Nusantara Logistik Digital",
+          client_email: "ammaridris20@gmail.com",
+          project_title: "Sistem Manajemen Gudang & Tracking Armada",
+          package_type: "web_app",
+          urgency: "normal",
+          addons: ["auth_role", "custom_dashboard"],
+          extra_pages: 2,
+          notes: "Membutuhkan aplikasi web untuk pencatatan stok masuk-keluar multi-gudang, notifikasi stok menipis otomatis, dashboard analitik harian, serta integrasi API resi pengiriman."
+        },
+        {
+          client_name: "Klinik Sehat Sentosa",
+          client_email: "ammaridris20@gmail.com",
+          project_title: "Portal Reservasi Pasien & Rekam Medis",
+          package_type: "web_app",
+          urgency: "express",
+          addons: ["auth_role", "payment_gateway"],
+          extra_pages: 0,
+          notes: "Sistem pendaftaran antrean dokter online berbasis web dengan pengingat jadwal email otomatis, manajemen jadwal praktik dokter, dan laporan kunjungan bulanan."
+        },
+        {
+          client_name: "CV Karya Mandiri Properti",
+          client_email: "ammaridris20@gmail.com",
+          project_title: "Asisten AI Kualifikasi Prospek & Jadwal Survei",
+          package_type: "ai_agent",
+          urgency: "normal",
+          addons: ["custom_dashboard"],
+          extra_pages: 0,
+          notes: "Otomasi AI untuk menjawab pertanyaan unit properti secara otomatis, menyaring anggaran calon pembeli, serta mencatat jadwal survei lokasi ke database."
+        }
+      ];
+
+      const sample = demoPresets[Math.floor(Math.random() * demoPresets.length)];
+
+      document.getElementById("client_name").value = sample.client_name;
+      document.getElementById("client_email").value = sample.client_email;
+      document.getElementById("project_title").value = sample.project_title;
+      document.getElementById("urgency").value = sample.urgency;
+      document.getElementById("extra_pages").value = sample.extra_pages;
+      document.getElementById("notes").value = sample.notes;
+
+      document.querySelectorAll('input[name="addons"]').forEach(cb => {
+        cb.checked = sample.addons.includes(cb.value);
+      });
+
+      selectPackage(sample.package_type);
+    }
+
+    updateLiveSummary();
+  </script>
+</body>
+</html>

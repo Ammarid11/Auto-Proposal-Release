@@ -1,0 +1,17 @@
+{
+    "base_packages": { 
+        "landing_page": { "name": "Company Profile / Landing Page", "price": 2500000, "days": 5 },
+        "web_app": { "name": "Custom Web Application", "price": 7500000, "days": 14 },
+        "ai_agent": { "name": "Custom AI Workflow / Chatbot", "price": 6000000, "days": 10 }
+    },
+    "addons": {
+        "payment_gatewway": { "name": "integrasi Payment Gateway", "price": 1500000, "days": 3 },
+        "auth_role": { "name": "Sistem Login & Multi-Role", "price": 1000000, "days": 2 },
+        "custom_dashboard": { "name": "Admin Analytics Dashboard", "price": 2000000, "days": 4 },
+        "extra_page": { "name": "Tambahan Halaman (per halaman)", "price": 300000, "days": 1 }
+    },
+    "urgency_multipliers": {
+        "normal": { "label": "Standar", "price_factor": 1.0, "time_factor": 1.0 },
+        "express": { "label": "Express (prioritas)", "price_factor": 1.3, "time_factor": 0.75 }
+    }
+}
